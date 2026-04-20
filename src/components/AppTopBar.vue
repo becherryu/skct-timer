@@ -60,6 +60,30 @@
                 </svg>
             </button>
             <button
+                class="btn-icon"
+                @click="isCompactView ? $emit('toggle-compact-view') : $emit('open-compact-window')"
+                :title="isCompactView ? '기본 보기로 전환' : '작은 창 열기'"
+            >
+                <svg v-if="!isCompactView" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <rect x="2" y="2.5" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.2" />
+                    <path
+                        d="M9.5 2.5v11M11.2 5.2h1.4M11.2 8h1.4M11.2 10.8h1.4"
+                        stroke="currentColor"
+                        stroke-width="1.2"
+                        stroke-linecap="round"
+                    />
+                </svg>
+                <svg v-else width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path
+                        d="M1.5 6V1.5H6M10 1.5h4.5V6M14.5 10v4.5H10M6 14.5H1.5V10"
+                        stroke="currentColor"
+                        stroke-width="1.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    />
+                </svg>
+            </button>
+            <button
                 v-if="showFullscreen"
                 class="btn-icon"
                 @click="$emit('toggle-fullscreen')"
@@ -84,7 +108,11 @@
                     />
                 </svg>
             </button>
-            <button class="btn-icon" @click="$emit('toggle-dark')" :title="isDark ? '라이트 모드' : '다크 모드'">
+            <button
+                class="btn-icon"
+                @click="$emit('toggle-dark')"
+                :title="isDark ? '라이트 모드' : '다크 모드'"
+            >
                 <svg v-if="isDark" width="16" height="16" viewBox="0 0 16 16" fill="none">
                     <circle cx="8" cy="8" r="3.5" stroke="currentColor" stroke-width="1.2" />
                     <path
@@ -109,6 +137,10 @@
 
 <script setup>
 defineProps({
+    isCompactView: {
+        type: Boolean,
+        required: true,
+    },
     isDark: {
         type: Boolean,
         required: true,
@@ -131,5 +163,13 @@ defineProps({
     },
 });
 
-defineEmits(['open-config', 'toggle-dark', 'toggle-fullscreen', 'toggle-muted', 'toggle-start-delay']);
+defineEmits([
+    'open-compact-window',
+    'open-config',
+    'toggle-compact-view',
+    'toggle-dark',
+    'toggle-fullscreen',
+    'toggle-muted',
+    'toggle-start-delay',
+]);
 </script>

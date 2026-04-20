@@ -1,5 +1,5 @@
 <template>
-    <div class="timer-panel">
+    <div class="timer-panel" :class="{ 'is-compact-view': isCompactView }">
         <div class="timer-top-row">
             <div class="phase-meta">
                 <span class="phase-label" :class="{ 'is-break': isBreak }">
@@ -85,6 +85,7 @@ const props = defineProps({
     currentPhase: { type: Object, default: null },
     currentStudyNum: { type: Number, required: true },
     defaultTimeStr: { type: String, required: true },
+    isCompactView: { type: Boolean, required: true },
     isBreak: { type: Boolean, required: true },
     isCountingDown: { type: Boolean, required: true },
     isWarning: { type: Boolean, required: true },

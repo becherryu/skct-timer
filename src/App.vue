@@ -1,6 +1,6 @@
 <template>
-    <div class="page" :class="{ 'is-fullscreen': isFullscreen }">
-        <div class="card" :class="{ 'is-fullscreen': isFullscreen }">
+    <div class="page" :class="{ 'is-fullscreen': isFullscreen, 'is-compact-view': isCompactView }">
+        <div class="card" :class="{ 'is-fullscreen': isFullscreen, 'is-compact-view': isCompactView }">
             <div v-if="finished" class="finished">
                 <p class="finished-title">완료</p>
                 <p class="finished-sub">
@@ -12,6 +12,7 @@
 
             <template v-else>
                 <PresetTabs
+                    v-if="!isCompactView"
                     :active-tab-id="activeTabId"
                     :custom-tabs="customTabs"
                     @add="handleCreateCustomTab"
@@ -26,6 +27,7 @@
                     :current-phase="currentPhase"
                     :current-study-num="currentStudyNum"
                     :default-time-str="defaultTimeStr"
+                    :is-compact-view="isCompactView"
                     :is-break="isBreak"
                     :is-counting-down="isCountingDown"
                     :is-warning="isWarning"
@@ -45,12 +47,15 @@
                 >
                     <template #actions>
                         <AppTopBar
+                            :is-compact-view="isCompactView"
                             :is-dark="isDark"
                             :is-fullscreen="isFullscreen"
                             :is-muted="isMuted"
                             :is-start-delay-enabled="startDelayConfig.enabled"
                             :show-fullscreen="showFullscreenButton"
+                            @open-compact-window="openCompactWindow"
                             @open-config="openConfigModal"
+                            @toggle-compact-view="toggleCompactView"
                             @toggle-dark="toggleDark"
                             @toggle-fullscreen="toggleFullscreen"
                             @toggle-muted="toggleMuted"
@@ -96,11 +101,14 @@ import { DEFAULT_SUBJECTS, useTimer } from './useTimer.js';
 const timer = useTimer();
 const presets = useTimerPresets();
 const MUTED_STORAGE_KEY = 'skct-timer-muted';
+const COMPACT_VIEW_PARAM = 'view';
+const COMPACT_VIEW_VALUE = 'compact';
 
 const isDark = ref(false);
 const isFullscreen = ref(false);
 const isMuted = ref(false);
 const isCompactScreen = ref(false);
+const isCompactView = ref(false);
 const showConfigModal = ref(false);
 
 const defaultTimeStr = computed(() => {
@@ -179,8 +187,60 @@ function toggleDark() {
     document.documentElement.classList.toggle('dark', isDark.value);
 }
 
+function readCompactViewFromUrl() {
+    const url = new URL(window.location.href);
+    return url.searchParams.get(COMPACT_VIEW_PARAM) === COMPACT_VIEW_VALUE;
+}
+
+function replaceViewUrl(compact) {
+    const url = new URL(window.location.href);
+    if (compact) url.searchParams.set(COMPACT_VIEW_PARAM, COMPACT_VIEW_VALUE);
+    else url.searchParams.delete(COMPACT_VIEW_PARAM);
+    window.history.replaceState({}, '', url);
+}
+
+async function setCompactView(nextValue) {
+    isCompactView.value = nextValue;
+    replaceViewUrl(nextValue);
+
+    if (nextValue && document.fullscreenElement) {
+        try {
+            await document.exitFullscreen();
+        } catch {
+            // Ignore fullscreen exit errors and keep the compact view state.
+        }
+    }
+}
+
+function toggleCompactView() {
+    setCompactView(!isCompactView.value);
+}
+
+function openCompactWindow() {
+    const url = new URL(window.location.href);
+    url.searchParams.set(COMPACT_VIEW_PARAM, COMPACT_VIEW_VALUE);
+
+    const features = [
+        'popup=yes',
+        'width=500',
+        'height=250',
+        `left=${Math.max(window.screenX + 24, 0)}`,
+        `top=${Math.max(window.screenY + 24, 0)}`,
+        'resizable=yes',
+        'scrollbars=yes',
+    ].join(',');
+
+    const popup = window.open(url.toString(), 'skct-timer-compact', features);
+    if (popup) {
+        popup.focus();
+        return;
+    }
+
+    setCompactView(true);
+}
+
 function toggleFullscreen() {
-    if (isCompactScreen.value && !document.fullscreenElement) return;
+    if ((isCompactScreen.value || isCompactView.value) && !document.fullscreenElement) return;
     if (!document.fullscreenElement) document.documentElement.requestFullscreen();
     else document.exitFullscreen();
 }
@@ -189,25 +249,32 @@ function onFullscreenChange() {
     isFullscreen.value = !!document.fullscreenElement;
 }
 
+function syncViewModeFromUrl() {
+    isCompactView.value = readCompactViewFromUrl();
+}
+
 function updateCompactScreen() {
     isCompactScreen.value = window.innerWidth <= 720;
 }
 
 onMounted(() => {
+    syncViewModeFromUrl();
     updateCompactScreen();
     isMuted.value = window.localStorage.getItem(MUTED_STORAGE_KEY) === 'true';
     setMuted(isMuted.value);
     window.addEventListener('resize', updateCompactScreen);
+    window.addEventListener('popstate', syncViewModeFromUrl);
     document.addEventListener('fullscreenchange', onFullscreenChange);
     applyTimerSettings(presets.buildActiveTimerSettings());
 });
 
 onUnmounted(() => {
     window.removeEventListener('resize', updateCompactScreen);
+    window.removeEventListener('popstate', syncViewModeFromUrl);
     document.removeEventListener('fullscreenchange', onFullscreenChange);
 });
 
-const showFullscreenButton = computed(() => !isCompactScreen.value || isFullscreen.value);
+const showFullscreenButton = computed(() => !isCompactView.value && (!isCompactScreen.value || isFullscreen.value));
 
 const {
     currentPhase,

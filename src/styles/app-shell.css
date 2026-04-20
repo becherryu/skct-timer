@@ -26,6 +26,14 @@
         auto;
 }
 
+.page.is-compact-view {
+    align-items: stretch;
+    justify-content: stretch;
+    min-height: 100dvh;
+    padding: 0;
+    background: var(--surface);
+}
+
 .card {
     width: 100%;
     max-width: 980px;
@@ -53,6 +61,22 @@
     );
 }
 
+.card.is-compact-view {
+    width: 100vw;
+    max-width: none;
+    min-height: 100dvh;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--surface);
+}
+
 .top-bar {
     display: flex;
     align-items: center;
@@ -66,6 +90,12 @@
     align-items: center;
     flex-wrap: nowrap;
     gap: 6px;
+}
+
+.page.is-compact-view .top-actions {
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 4px;
 }
 
 .btn-icon {
@@ -100,12 +130,41 @@
     height: 20px;
 }
 
+.page.is-compact-view .btn-icon {
+    width: 32px;
+    height: 32px;
+}
+
 .tab-section {
     margin-bottom: 1rem;
 }
 
 .page.is-fullscreen .tab-section {
     margin-bottom: 1.1rem;
+}
+
+.page.is-compact-view .tab-section {
+    margin-bottom: clamp(0.3rem, 1.5vmin, 0.8rem);
+}
+
+.page.is-compact-view .main-tab {
+    padding: clamp(5px, 1.5vmin, 9px) clamp(8px, 2.2vmin, 14px);
+    font-size: clamp(12px, 2.5vmin, 15px);
+}
+
+.page.is-compact-view .main-tab.add {
+    min-width: clamp(32px, 7vmin, 44px);
+    font-size: clamp(16px, 4vmin, 24px);
+}
+
+.page.is-compact-view .btn-icon {
+    width: clamp(28px, 6.5vmin, 38px);
+    height: clamp(28px, 6.5vmin, 38px);
+}
+
+.page.is-compact-view .btn-icon svg {
+    width: clamp(15px, 3.5vmin, 20px);
+    height: clamp(15px, 3.5vmin, 20px);
 }
 
 .tab-scroll {
@@ -236,6 +295,13 @@
         min-height: auto;
     }
 
+    .card.is-compact-view {
+        min-height: 100dvh;
+        height: 100dvh;
+        max-height: none;
+        padding: 0;
+    }
+
     .page {
         padding: 0.75rem;
     }
@@ -254,7 +320,7 @@
         font-size: 15px;
     }
 
-    .main-tab.add {
+.main-tab.add {
         min-width: 42px;
         font-size: 22px;
     }
@@ -268,4 +334,40 @@
         width: 19px;
         height: 19px;
     }
+}
+
+.page.is-compact-view {
+    width: 100%;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: stretch;
+    padding: 0;
+    background: var(--surface);
+}
+
+.card.is-compact-view {
+    width: 100%;
+    max-width: none;
+    min-height: 100dvh;
+    height: 100dvh;
+    max-height: none;
+    padding: clamp(0.5rem, 1.8vh, 1.2rem) clamp(0.75rem, 2vw, 1.6rem) clamp(0.6rem, 2.2vh, 1.4rem);
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--surface);
+}
+
+.page.is-compact-view .top-actions {
+    gap: 6px;
+}
+
+.page.is-compact-view .btn-icon {
+    width: 40px;
+    height: 40px;
 }

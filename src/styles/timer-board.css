@@ -11,6 +11,13 @@
     padding-top: 0.25rem;
 }
 
+.card.is-compact-view .timer-panel {
+    min-height: 100%;
+    flex: 1;
+    padding: 0.85rem 1rem 0.8rem;
+    justify-content: space-between;
+}
+
 .timer-top-row {
     display: flex;
     align-items: flex-start;
@@ -23,6 +30,12 @@
     margin-bottom: 1.75rem;
 }
 
+.timer-panel.is-compact-view .timer-top-row {
+    gap: 10px;
+    margin-bottom: 0.55rem;
+    align-items: center;
+}
+
 .timer-main {
     display: flex;
     flex-direction: column;
@@ -32,6 +45,19 @@
     flex: 1;
     justify-content: center;
     padding-block: 1.25rem 0.5rem;
+}
+
+.timer-panel.is-compact-view .timer-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: 0.8rem;
+}
+
+.timer-main-compact {
+    min-height: 0;
 }
 
 .phase-meta {
@@ -59,6 +85,18 @@
     padding: 6px 14px;
 }
 
+.timer-panel.is-compact-view .phase-meta {
+    min-width: 0;
+    flex: 1;
+    flex-wrap: nowrap;
+    gap: 8px;
+}
+
+.timer-panel.is-compact-view .phase-label {
+    font-size: 12px;
+    padding: 4px 9px;
+}
+
 .phase-label.is-break {
     color: var(--hint);
 }
@@ -71,6 +109,13 @@
 
 .card.is-fullscreen .next-label {
     font-size: 18px;
+}
+
+.timer-panel.is-compact-view .next-label {
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .subject-name {
@@ -87,6 +132,21 @@
     font-size: clamp(32px, 3.2vw, 54px);
     margin-bottom: 2.4rem;
     min-height: 1.2em;
+}
+
+.compact-subject-block {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.timer-panel.is-compact-view .subject-name {
+    font-size: 24px;
+    margin-bottom: 0;
+    min-height: 0;
+    text-align: center;
+    line-height: 1.2;
 }
 
 .subject-name.is-break {
@@ -110,6 +170,13 @@
     font-size: clamp(180px, 20vw, 320px);
     margin-bottom: 2.9rem;
     letter-spacing: -0.06em;
+}
+
+.timer-panel.is-compact-view .timer {
+    font-size: clamp(96px, 19vw, 140px);
+    margin-bottom: 0;
+    letter-spacing: -0.05em;
+    line-height: 0.9;
 }
 
 .timer.is-countdown {
@@ -158,6 +225,12 @@
     height: 4px;
 }
 
+.progress-wrap-compact {
+    margin-bottom: 0;
+    height: 4px;
+    margin-top: 0;
+}
+
 .progress-fill {
     height: 100%;
     background: var(--text);
@@ -197,6 +270,34 @@
 
 .card.is-fullscreen .steps {
     margin-bottom: 3rem;
+}
+
+.timer-panel.is-compact-view .steps-compact {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 0;
+    padding-top: 0.1rem;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.timer-panel.is-compact-view .steps-compact::-webkit-scrollbar {
+    height: 4px;
+}
+
+.timer-panel.is-compact-view .steps-compact::-webkit-scrollbar-thumb {
+    background: var(--border-em);
+    border-radius: 999px;
+}
+
+.timer-panel.is-compact-view .steps-compact.skct-steps,
+.timer-panel.is-compact-view .steps-compact.custom-steps {
+    display: flex;
+    justify-content: flex-start;
+    gap: 10px;
 }
 
 .step {
@@ -253,6 +354,30 @@
     min-width: 72px;
 }
 
+.timer-panel.is-compact-view .step,
+.timer-panel.is-compact-view .step.subject,
+.timer-panel.is-compact-view .step.break,
+.timer-panel.is-compact-view .step.countdown,
+.timer-panel.is-compact-view .steps.custom-steps .step.subject,
+.timer-panel.is-compact-view .steps.custom-steps .step.break,
+.timer-panel.is-compact-view .steps.custom-steps .step.countdown,
+.timer-panel.is-compact-view .steps.custom-steps .step.break.show-label {
+    flex: 0 0 auto;
+    min-width: 54px;
+    padding-top: 0;
+}
+
+.timer-panel.is-compact-view .steps-compact .step {
+    min-width: 46px;
+    gap: 4px;
+}
+
+.timer-panel.is-compact-view .steps-compact .step.break,
+.timer-panel.is-compact-view .steps-compact .step.countdown,
+.timer-panel.is-compact-view .steps-compact .step.break.show-label {
+    min-width: 40px;
+}
+
 .dot {
     width: 13px;
     height: 13px;
@@ -301,6 +426,22 @@
     stroke-linejoin: round;
 }
 
+.timer-panel.is-compact-view .dot {
+    width: 11px;
+    height: 11px;
+}
+
+.timer-panel.is-compact-view .countdown-dot {
+    width: 15px;
+    height: 15px;
+    margin-bottom: 1px;
+}
+
+.timer-panel.is-compact-view .countdown-play {
+    width: 15px;
+    height: 15px;
+}
+
 .step.done .dot:not(.countdown-dot) {
     background: var(--done);
     border-color: var(--done);
@@ -337,6 +478,19 @@
     visibility: visible;
 }
 
+.timer-panel.is-compact-view .step-label {
+    font-size: 12px;
+    max-width: 56px;
+    line-height: 1.25;
+    white-space: normal;
+}
+
+.timer-panel.is-compact-view .steps-compact .step-label {
+    font-size: 11px;
+    max-width: 48px;
+    color: var(--muted);
+}
+
 .step.active .step-label {
     color: var(--muted);
 }
@@ -350,6 +504,16 @@
 
 .card.is-fullscreen .controls {
     gap: 16px;
+}
+
+.controls-compact {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    align-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
 }
 
 .btn-main {
@@ -372,6 +536,13 @@
     font-size: 18px;
 }
 
+.timer-panel.is-compact-view .btn-main {
+    width: auto;
+    min-width: 160px;
+    padding: 12px 24px;
+    font-size: 15px;
+}
+
 .btn-sub {
     padding: 14px 20px;
     font-size: 15px;
@@ -390,6 +561,13 @@
 .card.is-fullscreen .btn-sub {
     padding: 16px 24px;
     font-size: 17px;
+}
+
+.timer-panel.is-compact-view .btn-sub {
+    flex: 0 0 auto;
+    min-width: 0;
+    padding: 10px 16px;
+    font-size: 13px;
 }
 
 .btn-main:hover,
@@ -422,6 +600,18 @@
     .card.is-fullscreen .timer-main {
         justify-content: flex-start;
         padding-block: 0.5rem 0;
+    }
+
+    .timer-panel.is-compact-view .subject-name {
+        text-align: center;
+    }
+
+    .controls-compact {
+        justify-content: center;
+    }
+
+    .timer-panel.is-compact-view .timer {
+        font-size: clamp(78px, 24vw, 118px);
     }
 
     .steps.custom-steps {
@@ -476,4 +666,150 @@
     .steps.custom-steps .step.break.show-label {
         min-width: 58px;
     }
+}
+
+.card.is-compact-view .timer-panel {
+    flex: 1;
+    justify-content: flex-start;
+    width: 100%;
+    margin: 0 auto;
+    padding-top: 0.25rem;
+}
+
+.timer-panel.is-compact-view .timer-top-row {
+    gap: 16px;
+    margin-bottom: 8px;
+    align-items: flex-start;
+}
+
+.timer-panel.is-compact-view .timer-main {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 0;
+}
+
+.timer-panel.is-compact-view .phase-meta {
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.timer-panel.is-compact-view .phase-label {
+    font-size: clamp(10px, 2.4vmin, 15px);
+    padding: clamp(2px, 0.6vmin, 4px) clamp(6px, 1.8vmin, 11px);
+}
+
+.timer-panel.is-compact-view .next-label {
+    font-size: clamp(10px, 2.4vmin, 15px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.timer-panel.is-compact-view .subject-name {
+    font-size: clamp(13px, 4.2vmin, 30px);
+    margin-bottom: clamp(0.25rem, 2.5vmin, 1.8rem);
+    min-height: 0;
+    text-align: center;
+    line-height: 1.2;
+}
+
+.timer-panel.is-compact-view .timer {
+    font-size: clamp(90px, 28vmin, 220px);
+    margin-bottom: clamp(1.5rem, 2vmin, 2rem);
+    letter-spacing: -0.03em;
+    line-height: 1;
+}
+
+.timer-panel.is-compact-view .progress-wrap {
+    display: none;
+}
+
+.timer-panel.is-compact-view .steps {
+    display: none;
+}
+
+.timer-panel.is-compact-view .steps.skct-steps,
+.timer-panel.is-compact-view .steps.custom-steps {
+    display: none;
+}
+
+.timer-panel.is-compact-view .step {
+    gap: 5px;
+}
+
+.timer-panel.is-compact-view .step.break {
+    flex: 0 0 12px;
+    padding-top: 2px;
+}
+
+.timer-panel.is-compact-view .step.countdown {
+    flex: 0 0 auto;
+    min-width: 52px;
+}
+
+.timer-panel.is-compact-view .step.break.show-label {
+    flex: 0 0 auto;
+    min-width: 52px;
+    padding-top: 0;
+}
+
+.timer-panel.is-compact-view .step.subject {
+    flex: 1;
+    min-width: 48px;
+}
+
+.timer-panel.is-compact-view .steps.custom-steps .step.subject,
+.timer-panel.is-compact-view .steps.custom-steps .step.break,
+.timer-panel.is-compact-view .steps.custom-steps .step.countdown {
+    flex: 0 0 auto;
+    min-width: 72px;
+}
+
+.timer-panel.is-compact-view .steps.custom-steps .step.break.show-label {
+    min-width: 72px;
+}
+
+.timer-panel.is-compact-view .dot {
+    width: 13px;
+    height: 13px;
+}
+
+.timer-panel.is-compact-view .countdown-dot {
+    width: 17px;
+    height: 17px;
+    margin-bottom: 2px;
+}
+
+.timer-panel.is-compact-view .countdown-play {
+    width: 17px;
+    height: 17px;
+}
+
+.timer-panel.is-compact-view .step-label {
+    font-size: clamp(10px, 2.2vmin, 17px);
+    max-width: none;
+    line-height: 1.25;
+    white-space: nowrap;
+    color: var(--hint);
+}
+
+.timer-panel.is-compact-view .controls {
+    gap: clamp(6px, 1.5vmin, 12px);
+    align-items: center;
+    justify-content: center;
+}
+
+.timer-panel.is-compact-view .btn-main {
+    width: auto;
+    min-width: clamp(72px, 17vmin, 96px);
+    padding: clamp(8px, 1.8vmin, 14px) clamp(18px, 5vmin, 34px);
+    font-size: clamp(12px, 2.5vmin, 16px);
+}
+
+.timer-panel.is-compact-view .btn-sub {
+    min-width: 0;
+    padding: clamp(8px, 1.8vmin, 14px) clamp(10px, 3vmin, 20px);
+    font-size: clamp(11px, 2.3vmin, 15px);
 }

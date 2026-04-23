@@ -1,7 +1,7 @@
 <template>
     <div class="top-bar">
         <div class="top-actions">
-            <button class="btn-icon" @click="$emit('open-config')" title="설정">
+            <button class="btn-icon" data-tooltip="설정 열기" @click="$emit('open-config')" aria-label="설정 열기">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                     <path
                         d="M6.5 1.5h3l.5 1.5a4.5 4.5 0 0 1 1.06.62l1.54-.46 1.5 2.6-1.2 1.06a4.6 4.6 0 0 1 0 1.36l1.2 1.06-1.5 2.6-1.54-.46A4.5 4.5 0 0 1 10 12.02l-.5 1.48h-3l-.5-1.48a4.5 4.5 0 0 1-1.06-.62l-1.54.46-1.5-2.6 1.2-1.06a4.6 4.6 0 0 1 0-1.36L1.9 5.78l1.5-2.6 1.54.46A4.5 4.5 0 0 1 6 2.98L6.5 1.5z"
@@ -12,7 +12,12 @@
                     <circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.2" />
                 </svg>
             </button>
-            <button class="btn-icon" @click="$emit('toggle-muted')" :title="isMuted ? '소리 켜기' : '소리 끄기'">
+            <button
+                class="btn-icon"
+                :data-tooltip="isMuted ? '소리 켜기' : '소리 끄기'"
+                :aria-label="isMuted ? '소리 켜기' : '소리 끄기'"
+                @click="$emit('toggle-muted')"
+            >
                 <svg v-if="!isMuted" width="16" height="16" viewBox="0 0 16 16" fill="none">
                     <path
                         d="M2 6.5h2.4L7.8 4v8L4.4 9.5H2v-3z"
@@ -45,8 +50,9 @@
             <button
                 class="btn-icon"
                 :class="{ active: isStartDelayEnabled }"
+                :data-tooltip="isStartDelayEnabled ? '시작 카운트다운 끄기' : '시작 카운트다운 켜기'"
+                :aria-label="isStartDelayEnabled ? '시작 카운트다운 끄기' : '시작 카운트다운 켜기'"
                 @click="$emit('toggle-start-delay')"
-                :title="isStartDelayEnabled ? '시작 전 카운트다운 끄기' : '시작 전 카운트다운 켜기'"
             >
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                     <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.2" />
@@ -62,7 +68,8 @@
             <button
                 class="btn-icon"
                 @click="isCompactView ? $emit('toggle-compact-view') : $emit('open-compact-window')"
-                :title="isCompactView ? '기본 보기로 전환' : '작은 창 열기'"
+                :data-tooltip="isCompactView ? '기본 화면으로 이동' : '작은 창 열기'"
+                :aria-label="isCompactView ? '기본 화면으로 이동' : '작은 창 열기'"
             >
                 <svg v-if="!isCompactView" width="16" height="16" viewBox="0 0 16 16" fill="none">
                     <rect x="2" y="2.5" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.2" />
@@ -84,10 +91,28 @@
                 </svg>
             </button>
             <button
+                class="btn-icon"
+                data-tooltip="시험 모드 팝업 열기"
+                aria-label="시험 모드 팝업 열기"
+                @click="$emit('open-exam-popup')"
+            >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <rect x="1.5" y="2" width="13" height="11.5" rx="2" stroke="currentColor" stroke-width="1.2" />
+                    <path
+                        d="M1.5 5.2h13M4.4 7.9h4.8M4.4 10.4h2.6M10.6 7.4h2.4v3.8h-2.4z"
+                        stroke="currentColor"
+                        stroke-width="1.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    />
+                </svg>
+            </button>
+            <button
                 v-if="showFullscreen"
                 class="btn-icon"
+                :data-tooltip="isFullscreen ? '전체화면 종료' : '전체화면'"
+                :aria-label="isFullscreen ? '전체화면 종료' : '전체화면'"
                 @click="$emit('toggle-fullscreen')"
-                :title="isFullscreen ? '전체화면 종료' : '전체화면'"
             >
                 <svg v-if="!isFullscreen" width="16" height="16" viewBox="0 0 16 16" fill="none">
                     <path
@@ -110,8 +135,9 @@
             </button>
             <button
                 class="btn-icon"
+                :data-tooltip="isDark ? '라이트 모드' : '다크 모드'"
+                :aria-label="isDark ? '라이트 모드' : '다크 모드'"
                 @click="$emit('toggle-dark')"
-                :title="isDark ? '라이트 모드' : '다크 모드'"
             >
                 <svg v-if="isDark" width="16" height="16" viewBox="0 0 16 16" fill="none">
                     <circle cx="8" cy="8" r="3.5" stroke="currentColor" stroke-width="1.2" />
@@ -166,6 +192,7 @@ defineProps({
 defineEmits([
     'open-compact-window',
     'open-config',
+    'open-exam-popup',
     'toggle-compact-view',
     'toggle-dark',
     'toggle-fullscreen',

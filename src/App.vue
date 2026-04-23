@@ -1,6 +1,14 @@
 <template>
-    <div class="page" :class="{ 'is-fullscreen': isFullscreen, 'is-compact-view': isCompactView }">
-        <div class="card" :class="{ 'is-fullscreen': isFullscreen, 'is-compact-view': isCompactView }">
+    <ExamPopupView v-if="isExamPopupView" />
+    <div
+        v-else
+        class="page"
+        :class="{ 'is-fullscreen': isFullscreen, 'is-compact-view': isCompactView }"
+    >
+        <div
+            class="card"
+            :class="{ 'is-fullscreen': isFullscreen, 'is-compact-view': isCompactView }"
+        >
             <div v-if="finished" class="finished">
                 <p class="finished-title">완료</p>
                 <p class="finished-sub">
@@ -28,6 +36,7 @@
                     :current-study-num="currentStudyNum"
                     :default-time-str="defaultTimeStr"
                     :is-compact-view="isCompactView"
+                    :is-exam-view="false"
                     :is-break="isBreak"
                     :is-counting-down="isCountingDown"
                     :is-warning="isWarning"
@@ -57,6 +66,7 @@
                             @open-config="openConfigModal"
                             @toggle-compact-view="toggleCompactView"
                             @toggle-dark="toggleDark"
+                            @open-exam-popup="openExamPopup"
                             @toggle-fullscreen="toggleFullscreen"
                             @toggle-muted="toggleMuted"
                             @toggle-start-delay="toggleStartDelay"
@@ -92,6 +102,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import AppTopBar from './components/AppTopBar.vue';
 import ConfigModal from './components/ConfigModal.vue';
+import ExamPopupView from './components/ExamPopupView.vue';
 import PresetTabs from './components/PresetTabs.vue';
 import TimerBoard from './components/TimerBoard.vue';
 import { useTimerPresets } from './composables/useTimerPresets.js';
@@ -101,14 +112,21 @@ import { DEFAULT_SUBJECTS, useTimer } from './useTimer.js';
 const timer = useTimer();
 const presets = useTimerPresets();
 const MUTED_STORAGE_KEY = 'skct-timer-muted';
-const COMPACT_VIEW_PARAM = 'view';
+const DEFAULT_VIEW = 'default';
 const COMPACT_VIEW_VALUE = 'compact';
+const EXAM_POPUP_VALUE = 'exam-popup';
+const VIEW_PATHS = {
+    [DEFAULT_VIEW]: '/',
+    [COMPACT_VIEW_VALUE]: '/compact',
+    [EXAM_POPUP_VALUE]: '/exam-popup',
+};
 
 const isDark = ref(false);
 const isFullscreen = ref(false);
 const isMuted = ref(false);
 const isCompactScreen = ref(false);
 const isCompactView = ref(false);
+const isExamPopupView = ref(false);
 const showConfigModal = ref(false);
 
 const defaultTimeStr = computed(() => {
@@ -187,38 +205,73 @@ function toggleDark() {
     document.documentElement.classList.toggle('dark', isDark.value);
 }
 
-function readCompactViewFromUrl() {
-    const url = new URL(window.location.href);
-    return url.searchParams.get(COMPACT_VIEW_PARAM) === COMPACT_VIEW_VALUE;
+function normalizePathname(pathname) {
+    const cleaned = pathname.replace(/\/+$/, '');
+    return cleaned || '/';
 }
 
-function replaceViewUrl(compact) {
+function readViewFromUrl() {
     const url = new URL(window.location.href);
-    if (compact) url.searchParams.set(COMPACT_VIEW_PARAM, COMPACT_VIEW_VALUE);
-    else url.searchParams.delete(COMPACT_VIEW_PARAM);
+    const pathname = normalizePathname(url.pathname);
+
+    if (pathname === VIEW_PATHS[COMPACT_VIEW_VALUE]) return COMPACT_VIEW_VALUE;
+    if (pathname === VIEW_PATHS[EXAM_POPUP_VALUE]) return EXAM_POPUP_VALUE;
+    return DEFAULT_VIEW;
+}
+
+function replaceViewUrl(view) {
+    const url = new URL(window.location.href);
+    url.pathname = VIEW_PATHS[view ?? DEFAULT_VIEW] ?? VIEW_PATHS[DEFAULT_VIEW];
+    url.search = '';
     window.history.replaceState({}, '', url);
 }
 
-async function setCompactView(nextValue) {
-    isCompactView.value = nextValue;
-    replaceViewUrl(nextValue);
+async function setViewMode(nextView) {
+    isCompactView.value = nextView === COMPACT_VIEW_VALUE;
+    isExamPopupView.value = nextView === EXAM_POPUP_VALUE;
+    replaceViewUrl(nextView ?? DEFAULT_VIEW);
 
-    if (nextValue && document.fullscreenElement) {
+    if (nextView && document.fullscreenElement) {
         try {
             await document.exitFullscreen();
         } catch {
-            // Ignore fullscreen exit errors and keep the compact view state.
+            // ignore
         }
     }
 }
 
 function toggleCompactView() {
-    setCompactView(!isCompactView.value);
+    setViewMode(isCompactView.value ? DEFAULT_VIEW : COMPACT_VIEW_VALUE);
+}
+
+function openExamPopup() {
+    const url = new URL(window.location.href);
+    url.pathname = VIEW_PATHS[EXAM_POPUP_VALUE];
+    url.search = '';
+
+    const w = Math.max(window.screen.availWidth - 16, 1100);
+    const features = [
+        'popup=yes',
+        `width=${w}`,
+        'height=70',
+        'top=0',
+        'left=0',
+        'resizable=yes',
+    ].join(',');
+
+    const popup = window.open(url.toString(), 'skct-exam-popup', features);
+    if (popup) {
+        popup.focus();
+        return;
+    }
+
+    setViewMode(EXAM_POPUP_VALUE);
 }
 
 function openCompactWindow() {
     const url = new URL(window.location.href);
-    url.searchParams.set(COMPACT_VIEW_PARAM, COMPACT_VIEW_VALUE);
+    url.pathname = VIEW_PATHS[COMPACT_VIEW_VALUE];
+    url.search = '';
 
     const features = [
         'popup=yes',
@@ -236,7 +289,7 @@ function openCompactWindow() {
         return;
     }
 
-    setCompactView(true);
+    setViewMode(COMPACT_VIEW_VALUE);
 }
 
 function toggleFullscreen() {
@@ -250,7 +303,9 @@ function onFullscreenChange() {
 }
 
 function syncViewModeFromUrl() {
-    isCompactView.value = readCompactViewFromUrl();
+    const view = readViewFromUrl();
+    isCompactView.value = view === COMPACT_VIEW_VALUE;
+    isExamPopupView.value = view === EXAM_POPUP_VALUE;
 }
 
 function updateCompactScreen() {
@@ -274,12 +329,13 @@ onUnmounted(() => {
     document.removeEventListener('fullscreenchange', onFullscreenChange);
 });
 
-const showFullscreenButton = computed(() => !isCompactView.value && (!isCompactScreen.value || isFullscreen.value));
+const showFullscreenButton = computed(
+    () => !isCompactView.value && (!isCompactScreen.value || isFullscreen.value)
+);
 
 const {
     currentPhase,
     countdownRemaining,
-    currentRepeat,
     currentStudyNum,
     finished,
     isBreak,

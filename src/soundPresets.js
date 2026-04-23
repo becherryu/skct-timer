@@ -37,4 +37,4 @@ export const SOUND_OPTIONS = [
     },
 ];
 
-export const DEFAULT_SOUND_PRESET = 'happy-bells-notification';
+export const DEFAULT_SOUND_PRESET = 'bell-notification';
